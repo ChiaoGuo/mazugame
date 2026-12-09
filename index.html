@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>白沙屯抽獎｜現場獎品核銷</title>
+  <title>白沙屯抽獎｜一鍵核銷領獎</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -19,13 +19,14 @@
     }
     .card {
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
       background: linear-gradient(180deg, #fffaf0 0%, #fff3d6 100%);
       color: #4a1812;
-      border-radius: 22px;
+      border-radius: 24px;
       border: 2.5px solid #ffd43b;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      padding: 24px 20px;
+      padding: 28px 20px 24px;
+      text-align: center;
     }
     .badge {
       display: inline-block;
@@ -35,11 +36,11 @@
       font-weight: 800;
       color: #fff;
       background: linear-gradient(135deg, #f59f00, #d9480f);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
+      margin: 0 0 8px;
+      font-size: 24px;
       font-weight: 900;
       color: #8c1c13;
     }
@@ -49,58 +50,83 @@
       color: #7c4d2b;
       line-height: 1.5;
     }
-    .field {
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #5c2b1c;
-    }
-    select, input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #e9c46a;
+    .prize-display {
+      margin-bottom: 20px;
+      padding: 16px 14px;
+      border-radius: 16px;
       background: #fff;
+      border: 2px solid #ffd43b;
+      box-shadow: 0 4px 12px rgba(245, 159, 0, 0.14);
+    }
+    .prize-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9c6644;
+      margin-bottom: 4px;
+    }
+    .prize-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: #8c1c13;
+    }
+    .prize-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .prize-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #e9c46a;
       font-size: 16px;
-      color: #333;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      font-weight: 700;
+      color: #4a1812;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
-    select:focus, input:focus {
+    .prize-option.is-selected {
       border-color: #f59f00;
-      box-shadow: 0 0 0 3px rgba(245, 159, 0, 0.2);
+      background: #fff9db;
     }
-    .code-input {
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .prize-option input {
+      width: 18px;
+      height: 18px;
+      accent-color: #f59f00;
+      margin: 0;
     }
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 18px 20px;
       border: 0;
       border-radius: 999px;
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
       color: #fff;
       background: linear-gradient(135deg, #f59f00, #e67700);
-      box-shadow: 0 6px 16px rgba(230, 119, 0, 0.35);
+      box-shadow: 0 8px 20px rgba(230, 119, 0, 0.38);
       cursor: pointer;
-      transition: transform 0.14s, opacity 0.2s;
+      transition: transform 0.14s, opacity 0.2s, background 0.2s;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.72; cursor: not-allowed; }
+    .btn.is-done {
+      background: linear-gradient(135deg, #2f9e44, #2b8a3e);
+      box-shadow: 0 8px 20px rgba(43, 138, 62, 0.35);
+      opacity: 1;
+    }
     .result {
       margin-top: 16px;
       padding: 12px 14px;
       border-radius: 12px;
       font-size: 14px;
       font-weight: 700;
-      text-align: center;
       display: none;
       line-height: 1.45;
     }
@@ -116,51 +142,47 @@
       color: #c92a2a;
       border: 1px solid #ffa8a8;
     }
+    .reset-link {
+      display: none;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #8c5a3c;
+      text-decoration: underline;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="badge">🏮 白沙屯抽獎活動</div>
-    <h1>現場獎品核銷</h1>
-    <p class="subtitle">請於現場工作人員確認後，選擇獎項並輸入兌換密碼完成核銷。</p>
+    <h1>現場一鍵核銷</h1>
+    <p class="subtitle">請於現場工作人員確認獎品後，點擊下方按鈕完成核銷。</p>
 
-    <form id="redeemForm">
-      <div class="field">
-        <label for="prizeName">中獎獎品</label>
-        <select id="prizeName" name="prizeName" required>
-          <option value="造型木漿棉">造型木漿棉</option>
-          <option value="實用海綿菜瓜布">實用海綿菜瓜布</option>
-          <option value="隨行手機架">隨行手機架</option>
-        </select>
-      </div>
+    <div id="prizeDisplay" class="prize-display" style="display: none;">
+      <div class="prize-label">兌換獎品</div>
+      <div id="prizeDisplayName" class="prize-name"></div>
+    </div>
 
-      <div class="field">
-        <label for="redeemCode">兌換密碼（輸入 4 碼序號或完整密碼）</label>
-        <input
-          id="redeemCode"
-          name="redeemCode"
-          class="code-input"
-          type="text"
-          placeholder="例如：AB3K"
-          autocomplete="off"
-          required
-        />
-      </div>
+    <div id="prizePicker" class="prize-picker">
+      <label class="prize-option is-selected">
+        <input type="radio" name="prizeChoice" value="造型木漿棉" checked />
+        <span>造型木漿棉</span>
+      </label>
+      <label class="prize-option">
+        <input type="radio" name="prizeChoice" value="實用海綿菜瓜布" />
+        <span>實用海綿菜瓜布</span>
+      </label>
+      <label class="prize-option">
+        <input type="radio" name="prizeChoice" value="隨行手機架" />
+        <span>隨行手機架</span>
+      </label>
+    </div>
 
-      <div class="field">
-        <label for="note">工作人員／備註（選填）</label>
-        <input
-          id="note"
-          name="note"
-          type="text"
-          placeholder="例如：攤位人員姓名"
-        />
-      </div>
-
-      <button id="submitBtn" class="btn" type="submit">確認核銷領獎</button>
-    </form>
-
+    <button id="redeemBtn" class="btn" type="button">點此確認核銷領獎</button>
     <div id="resultBox" class="result" role="status" aria-live="polite"></div>
+    <button id="resetBtn" class="reset-link" type="button">繼續核銷下一份</button>
   </main>
 
   <script>
@@ -168,24 +190,32 @@
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzXgIKpAzeqOToxTsnSDvfaPUj2tIDcCFUFpXusUyfEaKHF9C1FFsEugMOCqqHBirVv/exec';
 
     const params = new URLSearchParams(window.location.search);
-    const prizeSelect = document.getElementById('prizeName');
-    const codeInput = document.getElementById('redeemCode');
-    const noteInput = document.getElementById('note');
-    const submitBtn = document.getElementById('submitBtn');
-    const resultBox = document.getElementById('resultBox');
-    const form = document.getElementById('redeemForm');
+    const paramPrize = (params.get('prize') || '').trim();
 
-    if (params.get('prize')) {
-      const target = params.get('prize').trim();
-      for (const opt of prizeSelect.options) {
-        if (opt.value === target) {
-          prizeSelect.value = target;
-          break;
-        }
-      }
-    }
-    if (params.get('code')) {
-      codeInput.value = params.get('code').trim().toUpperCase();
+    const prizeDisplay = document.getElementById('prizeDisplay');
+    const prizeDisplayName = document.getElementById('prizeDisplayName');
+    const prizePicker = document.getElementById('prizePicker');
+    const redeemBtn = document.getElementById('redeemBtn');
+    const resultBox = document.getElementById('resultBox');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let selectedPrize = '造型木漿棉';
+
+    if (paramPrize) {
+      selectedPrize = paramPrize;
+      prizeDisplayName.textContent = paramPrize;
+      prizeDisplay.style.display = 'block';
+      prizePicker.style.display = 'none';
+    } else {
+      const options = prizePicker.querySelectorAll('.prize-option');
+      options.forEach((opt) => {
+        const radio = opt.querySelector('input');
+        radio.addEventListener('change', () => {
+          selectedPrize = radio.value;
+          options.forEach((o) => o.classList.remove('is-selected'));
+          opt.classList.add('is-selected');
+        });
+      });
     }
 
     function showResult(ok, text) {
@@ -193,21 +223,14 @@
       resultBox.textContent = text;
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    redeemBtn.addEventListener('click', async () => {
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
         showResult(false, '尚未設定 Google Apps Script 網址，請先填入 GAS_WEB_APP_URL。');
         return;
       }
 
-      const rawCode = codeInput.value.trim().toUpperCase();
-      if (!rawCode) {
-        showResult(false, '請輸入兌換密碼');
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = '核銷處理中…';
+      redeemBtn.disabled = true;
+      redeemBtn.textContent = '核銷處理中…';
       resultBox.className = 'result';
 
       try {
@@ -215,27 +238,35 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            prizeName: prizeSelect.value,
-            redeemCode: rawCode,
-            note: noteInput.value.trim(),
+            prizeName: selectedPrize,
             redeemedAt: new Date().toISOString()
           })
         });
 
         const data = await res.json();
         if (data.ok) {
-          showResult(true, data.message || '✅ 核銷成功！請現場交付獎品。');
-          codeInput.value = '';
-          noteInput.value = '';
+          redeemBtn.classList.add('is-done');
+          redeemBtn.textContent = '✅ 已完成核銷領獎';
+          showResult(true, data.message || `✅ ${selectedPrize} 核銷成功！`);
+          resetBtn.style.display = 'inline-block';
         } else {
-          showResult(false, data.message || '❌ 核銷失敗，請確認密碼是否已使用。');
+          redeemBtn.disabled = false;
+          redeemBtn.textContent = '點此確認核銷領獎';
+          showResult(false, data.message || '❌ 核銷失敗，請再試一次。');
         }
       } catch (err) {
+        redeemBtn.disabled = false;
+        redeemBtn.textContent = '點此確認核銷領獎';
         showResult(false, '連線失敗，請確認網路或稍後再試。');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '確認核銷領獎';
       }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      redeemBtn.disabled = false;
+      redeemBtn.classList.remove('is-done');
+      redeemBtn.textContent = '點此確認核銷領獎';
+      resultBox.className = 'result';
+      resetBtn.style.display = 'none';
     });
   </script>
 </body>
