@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>白沙屯抽獎｜現場獎品核銷</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #6b1d14 0%, #3b0d09 55%, #1d0504 100%);
+      color: #fff8e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #fffaf0 0%, #fff3d6 100%);
+      color: #4a1812;
+      border-radius: 22px;
+      border: 2.5px solid #ffd43b;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 24px 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #f59f00, #d9480f);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #8c1c13;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: #7c4d2b;
+      line-height: 1.5;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #5c2b1c;
+    }
+    select, input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e9c46a;
+      background: #fff;
+      font-size: 16px;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select:focus, input:focus {
+      border-color: #f59f00;
+      box-shadow: 0 0 0 3px rgba(245, 159, 0, 0.2);
+    }
+    .code-input {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #f59f00, #e67700);
+      box-shadow: 0 6px 16px rgba(230, 119, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.14s, opacity 0.2s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .result {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      line-height: 1.45;
+    }
+    .result.is-ok {
+      display: block;
+      background: #ebfbee;
+      color: #2b8a3e;
+      border: 1px solid #8ce99a;
+    }
+    .result.is-err {
+      display: block;
+      background: #fff5f5;
+      color: #c92a2a;
+      border: 1px solid #ffa8a8;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">🏮 白沙屯抽獎活動</div>
+    <h1>現場獎品核銷</h1>
+    <p class="subtitle">請於現場工作人員確認後，選擇獎項並輸入兌換密碼完成核銷。</p>
+
+    <form id="redeemForm">
+      <div class="field">
+        <label for="prizeName">中獎獎品</label>
+        <select id="prizeName" name="prizeName" required>
+          <option value="造型木漿棉">造型木漿棉</option>
+          <option value="實用海綿菜瓜布">實用海綿菜瓜布</option>
+          <option value="隨行手機架">隨行手機架</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="redeemCode">兌換密碼（輸入 4 碼序號或完整密碼）</label>
+        <input
+          id="redeemCode"
+          name="redeemCode"
+          class="code-input"
+          type="text"
+          placeholder="例如：AB3K"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="note">工作人員／備註（選填）</label>
+        <input
+          id="note"
+          name="note"
+          type="text"
+          placeholder="例如：攤位人員姓名"
+        />
+      </div>
+
+      <button id="submitBtn" class="btn" type="submit">確認核銷領獎</button>
+    </form>
+
+    <div id="resultBox" class="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // 請替換為你部署 Google Apps Script 後取得的網頁應用程式 URL
+    const GAS_WEB_APP_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+    const params = new URLSearchParams(window.location.search);
+    const prizeSelect = document.getElementById('prizeName');
+    const codeInput = document.getElementById('redeemCode');
+    const noteInput = document.getElementById('note');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBox = document.getElementById('resultBox');
+    const form = document.getElementById('redeemForm');
+
+    if (params.get('prize')) {
+      const target = params.get('prize').trim();
+      for (const opt of prizeSelect.options) {
+        if (opt.value === target) {
+          prizeSelect.value = target;
+          break;
+        }
+      }
+    }
+    if (params.get('code')) {
+      codeInput.value = params.get('code').trim().toUpperCase();
+    }
+
+    function showResult(ok, text) {
+      resultBox.className = 'result ' + (ok ? 'is-ok' : 'is-err');
+      resultBox.textContent = text;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+        showResult(false, '尚未設定 Google Apps Script 網址，請先填入 GAS_WEB_APP_URL。');
+        return;
+      }
+
+      const rawCode = codeInput.value.trim().toUpperCase();
+      if (!rawCode) {
+        showResult(false, '請輸入兌換密碼');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '核銷處理中…';
+      resultBox.className = 'result';
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            prizeName: prizeSelect.value,
+            redeemCode: rawCode,
+            note: noteInput.value.trim(),
+            redeemedAt: new Date().toISOString()
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          showResult(true, data.message || '✅ 核銷成功！請現場交付獎品。');
+          codeInput.value = '';
+          noteInput.value = '';
+        } else {
+          showResult(false, data.message || '❌ 核銷失敗，請確認密碼是否已使用。');
+        }
+      } catch (err) {
+        showResult(false, '連線失敗，請確認網路或稍後再試。');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '確認核銷領獎';
+      }
+    });
+  </script>
+</body>
+</html>
